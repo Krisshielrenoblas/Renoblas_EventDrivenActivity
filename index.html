@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quest Scroll Experience</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #111;
+  color: white;
+  overflow-x: hidden;
+}
+
+/* =============================
+   LOADING OVERLAY
+============================= */
+#loadingOverlay {
+  position: fixed;
+  inset: 0;
+  background: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  z-index: 9999;
+  transition: opacity 0.8s ease;
+}
+
+/* =============================
+   PROGRESS BAR
+============================= */
+#progressContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background: #333;
+  z-index: 1000;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: limegreen;
+  transition: width 0.2s ease;
+}
+
+/* =============================
+   HUD
+============================= */
+#hud {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: rgba(0,0,0,0.7);
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  z-index: 1000;
+}
+
+/* =============================
+   BOSS WARNING
+============================= */
+#bossWarning {
+  position: fixed;
+  top: 50px;
+  width: 100%;
+  text-align: center;
+  background: crimson;
+  padding: 10px;
+  font-weight: bold;
+  display: none;
+  z-index: 1000;
+}
+
+/* =============================
+   SECTIONS
+============================= */
+section {
+  min-height: 100vh;
+  padding: 80px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.8s ease;
+}
+
+.locked {
+  opacity: 0.2;
+  transform: translateY(50px);
+}
+
+.unlocked {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero { background: #1e1e2f; }
+.level { background: #222; border: 1px solid #333; }
+.boss { background: darkred; }
+
+/* =============================
+   FLEX CONTAINER
+============================= */
+.container {
+  display: flex;
+  flex-direction: row; /* Default = ROW */
+  gap: 20px;
+  padding: 20px;
+}
+
+.level {
+  flex: 1;
+  min-height: 300px;
+}
+
+button {
+  padding: 12px 20px;
+  margin-top: 20px;
+  border: none;
+  background: limegreen;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loadingOverlay">Loading your quest...</div>
+
+<!-- Progress Bar -->
+<div id="progressContainer">
+  <div id="progressBar"></div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  Width: <span id="width"></span><br>
+  Height: <span id="height"></span><br>
+  Device: <span id="device"></span>
+</div>
+
+<!-- Boss Warning -->
+<div id="bossWarning">⚠️ Boss Approaching!</div>
+
+<!-- CONTENT -->
+<section class="hero unlocked">
+  <div>
+    <h1>Start Your Quest</h1>
+    <button onclick="window.scrollTo({top: window.innerHeight, behavior: 'smooth'})">
+      Start Quest
+    </button>
+  </div>
+</section>
+
+<div class="container">
+  <section class="level locked">
+    <div class="level-content">
+    <h2>Level 1</h2>
+    <p>Attack the enemies hideout to unlock the next stage.</p>
+    <button>Attack</button>
+  </div>
+</section>
+  <section class="level locked">
+    <div class="level-content">
+    <h2>Level 2</h2>
+    <p>Destroy the enemies headquarters to unlock the next stage.</p>
+    <button>Destroy</button>
+  </div>
+  </section>
+  <section class="level locked">
+    <div class="level-content">
+    <h2>Level 3</h2>
+    <p>Defeat enemies to unlock the next stage.</p>
+    <button>Defeat</button>
+  </div>
+  </section>
+  <section class="level locked">
+    <div class="level-content">
+    <h2>Level 4</h2>
+    <p>End the battle.</p>
+    <button>CLAIM YOUR PRIZE</button>
+  </div>
+  </section>
+</div>
+
+<section class="boss locked">
+  <h1>Final Boss</h1>
+</section>
+
+<script>
+/* =============================
+   THROTTLE FUNCTION
+============================= */
+function throttle(func, limit) {
+  let inThrottle;
+  return function() {
+    if (!inThrottle) {
+      func();
+      inThrottle = true;
+      setTimeout(() => inThrottle = false, limit);
+    }
+  }
+}
+
+/* =============================
+   LOAD EVENT
+============================= */
+window.addEventListener("load", () => {
+  const overlay = document.getElementById("loadingOverlay");
+  overlay.style.opacity = "0";
+  setTimeout(() => {
+    overlay.style.display = "none";
+  }, 800);
+});
+
+/* =============================
+   RESIZE EVENT
+============================= */
+function updateHUD() {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+
+  document.getElementById("width").textContent = width;
+  document.getElementById("height").textContent = height;
+
+  const container = document.querySelector(".container");
+
+  let device;
+
+  if (width < 768) {
+    device = "Mobile";
+    container.style.flexDirection = "column"; // Switch to column
+  } else if (width < 1024) {
+    device = "Tablet";
+    container.style.flexDirection = "row";
+  } else {
+    device = "Desktop";
+    container.style.flexDirection = "row";
+  }
+
+  document.getElementById("device").textContent = device;
+}
+
+window.addEventListener("resize", throttle(updateHUD, 200));
+updateHUD();
+
+/* =============================
+   SCROLL EVENT
+============================= */
+function handleScroll() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.body.scrollHeight - window.innerHeight;
+  const scrollPercent = (scrollTop / docHeight) * 100;
+
+  // Progress bar
+  document.getElementById("progressBar").style.width = scrollPercent + "%";
+
+  // Boss warning
+  const bossBanner = document.getElementById("bossWarning");
+  bossBanner.style.display = scrollPercent >= 70 ? "block" : "none";
+
+  // Unlock sections
+  const sections = document.querySelectorAll(".locked");
+  sections.forEach(section => {
+    const rect = section.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.8) {
+      section.classList.remove("locked");
+      section.classList.add("unlocked");
+    }
+  });
+}
+
+window.addEventListener("scroll", throttle(handleScroll, 100));
+</script>
+
+</body>
+</html>
